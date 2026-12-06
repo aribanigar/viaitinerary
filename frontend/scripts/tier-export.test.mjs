@@ -23,7 +23,8 @@ const t = (name, fn) => { fn(); pass++; console.log('  ok  ', name) }
 t('dates and names', () => {
   assert.equal(isoDate('23-10-2026'), '2026-10-23')
   assert.equal(isoDate('2026-10-23'), '2026-10-23')
-  assert.equal(tierFileName('TRP592618', 'Premium'), 'TRP592618 Premium Itinerary.pdf')
+  assert.equal(tierFileName('Rahul Sharma', 'TRP592618', 'Premium'), 'Rahul Sharma-TRP592618-Premium.pdf')
+  assert.equal(tierFileName('Rahul Sharma', 'TRP592618', 'Budget'), 'Rahul Sharma-TRP592618-Budgeted.pdf')
   assert.equal(tierTitle('Kashmir Explorer', 'Budget'), 'Kashmir Explorer (Budget)')
   assert.equal(tierTitle('Kashmir Explorer (Budget)', 'Premium'), 'Kashmir Explorer (Premium)')
 })
