@@ -18,6 +18,7 @@ import {
   hotelRoomTypes,
   stayRateFor,
   bedPricesFromSection,
+  MEAL_PLAN_LABEL,
   mealPlanLabelOf,
 } from "../../../utils/hotelRates";
 
@@ -149,8 +150,8 @@ export const HotelModal = ({
     const alternateOptions = (form.alternateOptions || []).map((opt) => {
       const altHotel = masterHotels.find((h) => String(h.id) === String(opt.hotel_id));
       if (!altHotel || !opt.room_type) return opt;
-      const section = stayRateFor(altHotel, opt.room_type, form.checkIn, form.checkOut, form.mealPlan);
-      return section.price ? { ...opt, price: section.price } : opt;
+      const section = stayRateFor(altHotel, opt.room_type, form.checkIn, form.checkOut, opt.meal_plan || form.mealPlan);
+      return section.price ? { ...opt, price: section.price, bed_prices: bedPricesFromSection(section) } : opt;
     });
     return { ...next, alternateOptions };
   };
@@ -698,7 +699,7 @@ export const HotelModal = ({
                   ...hotelForm,
                   alternateOptions: [
                     ...(hotelForm.alternateOptions || []),
-                    { hotel_id: null, name: "", category: "", room_type: "", price: "", photo: "", package: 0 },
+                    { hotel_id: null, name: "", category: "", room_type: "", meal_plan: "", price: "", photo: "", package: 0 },
                   ],
                 })
               }
@@ -765,13 +766,15 @@ export const HotelModal = ({
                       const roomType = roomTypes.includes(hotelForm.roomType)
                         ? hotelForm.roomType
                         : roomTypes[0] || "";
-                      const section = stayRateFor(picked, roomType, hotelForm.checkIn, hotelForm.checkOut, hotelForm.mealPlan);
+                      const section = stayRateFor(picked, roomType, hotelForm.checkIn, hotelForm.checkOut, opt.meal_plan || hotelForm.mealPlan);
                       updateAlt({
                         hotel_id: picked.id,
                         name: picked.name,
+                        city: picked.city || hotelForm.city || "",
                         category: hotelCategoryLabel(picked.category),
                         room_type: roomType,
                         price: section.price || "",
+                        bed_prices: section.price ? bedPricesFromSection(section) : undefined,
                         photo: picked.image_url || picked.image_path || "",
                       });
                     }}
@@ -799,10 +802,10 @@ export const HotelModal = ({
                       value={altRoomTypes.includes(opt.room_type) ? opt.room_type : ""}
                       onChange={(e) => {
                         const roomType = e.target.value;
-                        const section = stayRateFor(altHotel, roomType, hotelForm.checkIn, hotelForm.checkOut, hotelForm.mealPlan);
+                        const section = stayRateFor(altHotel, roomType, hotelForm.checkIn, hotelForm.checkOut, opt.meal_plan || hotelForm.mealPlan);
                         updateAlt({
                           room_type: roomType,
-                          ...(section.price ? { price: section.price } : {}),
+                          ...(section.price ? { price: section.price, bed_prices: bedPricesFromSection(section) } : {}),
                         });
                       }}
                       className="bg-[#f3f3f4] border border-black/5 rounded-lg py-2 px-3 text-xs font-bold text-ink appearance-none cursor-pointer"
@@ -832,6 +835,48 @@ export const HotelModal = ({
                     placeholder="Price / room"
                     className="w-full bg-[#f3f3f4] border border-black/5 rounded-lg py-2 px-3 text-xs font-bold text-ink"
                   />
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+                  <label className="col-span-2 sm:col-span-1 text-[9px] font-bold uppercase tracking-wider text-ink/40">
+                    Meal plan
+                    <select
+                      value={opt.meal_plan || ""}
+                      onChange={(e) => {
+                        const meal_plan = e.target.value;
+                        const section = altHotel && opt.room_type
+                          ? stayRateFor(altHotel, opt.room_type, hotelForm.checkIn, hotelForm.checkOut, meal_plan || hotelForm.mealPlan)
+                          : {};
+                        updateAlt({
+                          meal_plan,
+                          ...(section.price ? { price: section.price, bed_prices: bedPricesFromSection(section) } : {}),
+                        });
+                      }}
+                      className="mt-1 w-full bg-[#f3f3f4] border border-black/5 rounded-lg py-2 px-2 text-xs font-bold text-ink normal-case tracking-normal cursor-pointer"
+                    >
+                      <option value="">Same as stay</option>
+                      {Object.values(MEAL_PLAN_LABEL).map((label) => (
+                        <option key={label} value={label}>{label}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {[
+                    ["rooms", "Rooms"],
+                    ["cnb_count", "CNB"],
+                    ["extra_beds_5_to_12_count", "Bed 5–12"],
+                    ["extra_beds_above_12_count", "Bed 12+"],
+                  ].map(([key, label]) => (
+                    <label key={key} className="text-[9px] font-bold uppercase tracking-wider text-ink/40">
+                      {label}
+                      <input
+                        type="number"
+                        min="0"
+                        value={opt[key] ?? ""}
+                        onChange={(e) => updateAlt({ [key]: e.target.value === "" ? null : Math.max(0, parseInt(e.target.value, 10) || 0) })}
+                        placeholder="Same"
+                        className="mt-1 w-full bg-[#f3f3f4] border border-black/5 rounded-lg py-2 px-2 text-xs font-bold text-ink"
+                      />
+                    </label>
+                  ))}
                 </div>
               </div>
             );

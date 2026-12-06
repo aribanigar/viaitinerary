@@ -40,19 +40,69 @@ export const stayNights = (checkIn, checkOut) => {
   return Math.round((end - start) / 86400000) || 1;
 };
 
+// An optional hotel may set its own rooms / beds (rooms, cnb_count,
+// extra_beds_5_to_12_count, extra_beds_above_12_count); blank = the stay's.
+export const OPTION_COUNT_FIELDS = [
+  ["rooms", "rooms"],
+  ["cnb_count", "cnbCount"],
+  ["extra_beds_5_to_12_count", "extraBeds5To12Count"],
+  ["extra_beds_above_12_count", "extraBedsAbove12Count"],
+];
+const countOf = (v) =>
+  v === null || v === undefined || v === "" || Number.isNaN(Number(v)) ? null : Math.max(0, parseInt(v, 10));
+
+/** Does this optional hotel set any rooms / beds of its own? */
+export const hasOwnRooms = (opt) => OPTION_COUNT_FIELDS.some(([key]) => countOf(opt?.[key]) !== null);
+
+/**
+ * The stay as the optional hotel would be booked: same dates and guests, the
+ * option's rate, bed prices (when it has its own), meal plan, and its own
+ * rooms / beds where it sets them.
+ */
+export const optionStay = (stay, opt) => {
+  const next = {
+    ...stay,
+    pricePerRoom: opt?.price,
+    bedPrices: Array.isArray(opt?.bed_prices) ? opt.bed_prices : stay?.bedPrices,
+    mealPlan: opt?.meal_plan || stay?.mealPlan,
+  };
+  for (const [key, field] of OPTION_COUNT_FIELDS) {
+    const n = countOf(opt?.[key]);
+    if (n !== null) next[field] = field === "rooms" ? String(Math.max(1, n)) : n;
+  }
+  return next;
+};
+
+const bedPrice = (stay, category) =>
+  parseFloat((stay?.bedPrices || []).find((b) => b.category === category)?.price) || 0;
+
+/** Net hotel cost of a stay: rooms × rate + extra beds / children, × nights. */
+export const stayHotelCost = (stay) => {
+  const nights = stayNights(stay?.checkIn, stay?.checkOut);
+  const rooms = parseInt(stay?.rooms, 10) > 0 ? parseInt(stay.rooms, 10) : 1;
+  const n = (v) => parseInt(v, 10) || 0;
+  const perNight =
+    (parseFloat(stay?.pricePerRoom) || 0) * rooms +
+    bedPrice(stay, "cnb") * n(stay?.cnbCount) +
+    bedPrice(stay, "5_to_12") * n(stay?.extraBeds5To12Count) +
+    bedPrice(stay, "above_12") * n(stay?.extraBedsAbove12Count) +
+    bedPrice(stay, "extra_adult") * n(stay?.extraAdultCount);
+  return perNight * nights;
+};
+
 /**
  * What the client pays on top of the quoted price to take this optional hotel
- * instead of the main one, for the whole stay: the room-rate difference ×
- * rooms × nights, with the stay's margin and the trip's GST applied exactly
- * like the quote itself. Negative = the option is cheaper. null = unknown
- * (either rate missing). The quote always prices the main hotel.
+ * instead of the main one, for the whole stay: the hotel-cost difference
+ * (rate, and the option's own rooms / beds), with the stay's margin and the
+ * trip's GST applied exactly like the quote itself. Negative = the option is
+ * cheaper. null = unknown (either rate missing). The quote always prices the
+ * main hotel. `costOf` lets the builder use its own cost formula.
  */
-export const optionSupplement = (stay, opt, { markupPct = 0, gstPct = 0 } = {}) => {
+export const optionSupplement = (stay, opt, { markupPct = 0, gstPct = 0, costOf = stayHotelCost } = {}) => {
   const base = parseFloat(stay?.pricePerRoom);
   const price = parseFloat(opt?.price);
   if (!(base > 0) || !(price > 0)) return null;
-  const rooms = parseInt(stay.rooms, 10) > 0 ? parseInt(stay.rooms, 10) : 1;
-  const net = (price - base) * rooms * stayNights(stay.checkIn, stay.checkOut);
+  const net = costOf(optionStay(stay, opt)) - costOf(stay);
   return Math.round(net * (1 + (markupPct || 0) / 100) * (1 + (gstPct || 0) / 100));
 };
 
@@ -113,7 +163,7 @@ export const stayPackageGroups = (stay, names) => {
     const members = options.filter((o) => packageOf(o) === k);
     const hotels =
       k === 0
-        ? [{ name: stay.name, category: stay.category, room_type: stay.roomType, photo: stay.photo, isMain: true, supplement: 0 }, ...members]
+        ? [{ name: stay.name, category: stay.category, room_type: stay.roomType, meal_plan: stay.mealPlan, photo: stay.photo, isMain: true, supplement: 0 }, ...members]
         : members;
     if (!hotels.length) continue;
     const ref = hotels[0];

@@ -968,6 +968,7 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
       supplement: optionSupplement(item, opt, {
         markupPct: effectiveMarkup(item),
         gstPct: includeGST ? gstPercentage : 0,
+        costOf: calculateHotelCost,
       }),
     })),
   });
@@ -1399,7 +1400,7 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
     await new Promise((r) => setTimeout(r, 700));
   };
 
-  const handleTierExport = async (picks) => {
+  const handleTierExport = async (picks, only) => {
     setTierPicker(false);
     const savedAccs = accommodations;
     const savedInfo = tripInfo;
@@ -1408,7 +1409,7 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
     const done = [];
     try {
       const { exportPreviewToPdf } = await import("../../utils/exportPdf");
-      for (const tier of TIERS) {
+      for (const tier of TIERS.filter((t) => !only || only.includes(t.key))) {
         const accs = tierAccommodations(savedAccs, picks[tier.key], masterHotels);
         setAccommodations(accs);
         setTripInfo({

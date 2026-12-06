@@ -12,7 +12,7 @@ import {
   bedPricesFromSection,
   hotelCategoryLabel,
 } from "./hotelRates.js";
-import { hotelOptionsOf } from "./hotelOptions.js";
+import { hotelOptionsOf, optionStay } from "./hotelOptions.js";
 
 export const TIERS = [
   { key: "budget", label: "Budget" },
@@ -101,7 +101,7 @@ export const defaultTierPicks = (accommodations, hotels) => {
     const upgrade = hotelOptionsOf(stay)
       .filter((o) => (parseInt(o.package, 10) || 0) > 0)
       .sort((a, b) => (parseInt(b.package, 10) || 0) - (parseInt(a.package, 10) || 0))
-      .map((o) => pool.find((h) => (o.hotelId && String(h.id) === String(o.hotelId)) || norm(h.name) === norm(o.name)))
+      .map((o) => pool.find((h) => (o.hotel_id && String(h.id) === String(o.hotel_id)) || norm(h.name) === norm(o.name)))
       .find(Boolean);
     if (upgrade) {
       picks.premium[id] = upgrade.id;
@@ -126,6 +126,24 @@ export const tierAccommodations = (accommodations, picks = {}, hotels = []) =>
     if (!tierStays([stay]).length) return stay;
     const id = picks[String(stay.id)];
     const hotel = id != null ? (hotels || []).find((h) => String(h.id) === String(id)) : null;
+    // The stay's own optional hotel (Deluxe / Luxury) comes with the room
+    // type, meal plan, rate and rooms / beds the agent set on it.
+    const opt = hotel && String(hotel.id) !== String(hotelIdOf(stay))
+      ? hotelOptionsOf(stay).find((o) => (o.hotel_id && String(o.hotel_id) === String(hotel.id)) || norm(o.name) === norm(hotel.name))
+      : null;
+    if (opt && Number(opt.price) > 0) {
+      return {
+        ...swapStayHotel(stay, hotel),
+        ...optionStay(stay, opt),
+        hotelId: hotel.id,
+        name: hotel.name,
+        category: opt.category || hotelCategoryLabel(hotel.category) || stay.category,
+        roomType: opt.room_type || stay.roomType,
+        photo: opt.photo || hotel.image_url || hotel.image_path || null,
+        showSimilar: opt.show_similar === true,
+        alternateOptions: [],
+      };
+    }
     return swapStayHotel(stay, hotel);
   });
 
