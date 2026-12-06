@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "./DashboardLayout";
-import { Save, Loader2, Palette, Type, MessageCircle } from "lucide-react";
+import { Save, Loader2, Palette, Type, MessageCircle, Check, LayoutTemplate } from "lucide-react";
+import LetterheadArt from "./LetterheadArt";
+import { FOOTER_BOX, HEADER_BOX, LETTERHEAD_STYLES, footerShapes, headerShapes, letterheadOf } from "../../utils/letterhead";
 import { useAuth } from "../../context/AuthContext";
 import { fetchSettings, updateSettings } from "../../api/settings";
 import Loader from "../common/Loader";
@@ -15,6 +17,7 @@ const Typography = () => {
     brandColor: "#F4A229",
     secondaryColor: "#0D2D2D",
     fontFamily: "Montserrat",
+    letterhead: "wave",
     greetingMessage: "",
   });
   const [loading, setLoading] = useState(true);
@@ -30,6 +33,7 @@ const Typography = () => {
             brandColor: data.brandColor || "#F4A229",
             secondaryColor: data.secondaryColor || "#0D2D2D",
             fontFamily: data.fontFamily || "Montserrat",
+            letterhead: letterheadOf(data.letterhead),
             greetingMessage: data.greetingMessage || "",
           });
         }
@@ -119,6 +123,53 @@ const Typography = () => {
                   {formData.secondaryColor}
                 </span>
               </div>
+            </div>
+          </div>
+
+          <div className="mt-8 pt-8 border-t border-slate-100">
+            <div className="flex items-center gap-2 mb-2 text-[#1b1b1b]">
+              <LayoutTemplate className="w-5 h-5" />
+              <h2 className="text-lg font-bold text-slate-900">Letterhead Style</h2>
+            </div>
+            <p className="text-xs font-medium text-slate-400 mb-6">
+              Header and footer on every page of the Signature (Package Options) PDF, in your two colours, with your logo and contacts.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {LETTERHEAD_STYLES.map(({ value, label }) => {
+                const on = formData.letterhead === value;
+                const { brandColor: p, secondaryColor: d } = formData;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setFormData((prev) => ({ ...prev, letterhead: value }))}
+                    aria-pressed={on}
+                    className={`text-left rounded-2xl border-2 p-2 transition-all ${on ? "border-slate-900 shadow-lg" : "border-slate-100 hover:border-slate-300"}`}
+                  >
+                    <div className="relative bg-white rounded-lg overflow-hidden border border-slate-100 aspect-[210/297]">
+                      {value === "frame" && (
+                        <div className="absolute inset-[2%] rounded-md pointer-events-none" style={{ border: `3px solid ${p}` }} />
+                      )}
+                      <div className="absolute top-0 inset-x-0" style={{ aspectRatio: `${HEADER_BOX.w} / ${HEADER_BOX.h}` }}>
+                        <LetterheadArt shapes={headerShapes(value, p, d)} box={HEADER_BOX} />
+                      </div>
+                      <div className="absolute left-[10%] right-[10%] top-[18%] space-y-1.5">
+                        <div className="h-8 rounded bg-slate-100" />
+                        {[0, 1, 2, 3, 4].map((i) => (
+                          <div key={i} className="h-1 rounded bg-slate-100" style={{ width: `${90 - i * 9}%` }} />
+                        ))}
+                      </div>
+                      <div className="absolute bottom-0 inset-x-0" style={{ aspectRatio: `${FOOTER_BOX.w} / ${FOOTER_BOX.h}` }}>
+                        <LetterheadArt shapes={footerShapes(value, p, d)} box={FOOTER_BOX} />
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between mt-2 px-1">
+                      <span className="text-xs font-black text-slate-800">{label}</span>
+                      {on && <Check className="w-4 h-4 text-slate-900" />}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
