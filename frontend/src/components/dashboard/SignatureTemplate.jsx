@@ -1,5 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Globe, Mail, MessageCircle } from "lucide-react";
 import FlowPages from "./FlowPages";
+import LetterheadArt from "./LetterheadArt";
+import { FOOTER_BOX, HEADER_BOX, footerShapes, headerShapes, letterheadOf, whiteLogo } from "../../utils/letterhead";
 import { parseStayDate } from "../../utils/hotelOptions";
 import { properCase } from "../../utils/properCase";
 import { ordinal, signatureOptions, transportByDay, toLines } from "../../utils/signatureOptions";
@@ -11,6 +14,10 @@ import { ordinal, signatureOptions, transportByDay, toLines } from "../../utils/
 //
 // Typography: Montserrat, body 14px (10.5pt), line height 1.6, #111827;
 // bullets sit on the first line's centre.
+//
+// Header and footer: the agency's letterhead style (Settings → Branding):
+// Wave, Stripes, Bubbles or Frame shapes in its two brand colours, with the
+// logo and contacts on top. The document ends with one closing page.
 
 const INK = "#111827";
 const BODY = 14;
@@ -41,6 +48,18 @@ const SignatureTemplate = ({
   const primary = agencySettings.brandColor || "#FAA61A";
   const dark = agencySettings.secondaryColor || "#0D2D2D";
   const agencyName = agencySettings.agencyName || "ViaItinerary";
+  // Frame letterhead: a white copy of the logo for its dark tab.
+  const logoUrl = formatImageUrl(agencySettings.logo);
+  const framed = letterheadOf(agencySettings.letterhead) === "frame";
+  const [whiteCopy, setWhiteCopy] = useState({ src: null, url: null });
+  const logoWhite = whiteCopy.src === logoUrl ? whiteCopy.url : null;
+  useEffect(() => {
+    let alive = true;
+    if (framed && logoUrl) whiteLogo(logoUrl).then((url) => alive && setWhiteCopy({ src: logoUrl, url }));
+    return () => {
+      alive = false;
+    };
+  }, [framed, logoUrl]);
   const nights = parseInt(tripInfo.duration || 0, 10) || 0;
   const days = nights + 1;
   const adults = Number(tripInfo.adults) || 0;
@@ -376,24 +395,34 @@ const SignatureTemplate = ({
     .filter(([, items]) => items.length);
 
   const hasBank = agencySettings.accountNumber || agencySettings.bankName;
-  const contactBox = (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", border: `1px solid ${primary}`, borderRadius: "10px", padding: "12px 14px", marginTop: "18px" }}>
-      <div>
-        <div style={{ fontSize: "14px", fontWeight: 800, color: dark }}>{agencyName}</div>
-        {agencySettings.companyAddress && <div style={{ fontSize: "10.5px", color: "#444444" }}>{agencySettings.companyAddress}</div>}
-      </div>
-      <div style={{ textAlign: "right" }}>
-        <div style={{ fontSize: "10px", color: "#666666" }}>Questions? Talk to us</div>
-        <div style={{ fontSize: "14px", fontWeight: 800, color: dark }}>{agencySettings.whatsapp}</div>
-        <div style={{ fontSize: "11px", color: "#444444" }}>{agencySettings.email}</div>
-      </div>
-    </div>
-  );
-  const thankYou = (
-    <div style={{ textAlign: "center", padding: "50px 0 20px" }}>
+  // Email, website and WhatsApp: in the footer and on the closing page.
+  const contacts = [
+    agencySettings.email && { Icon: Mail, label: "Email", text: agencySettings.email },
+    agencySettings.website && { Icon: Globe, label: "Website", text: agencySettings.website },
+    agencySettings.whatsapp && { Icon: MessageCircle, label: "WhatsApp", text: agencySettings.whatsapp },
+  ].filter(Boolean);
+  const icon = (Icon, size, color) => <Icon size={size} color={color} strokeWidth={2.3} style={{ display: "block", flexShrink: 0 }} />;
+  const closingPage = (
+    <div style={{ textAlign: "center", padding: "70px 0 20px" }}>
+      {agencySettings.logo && (
+        <img src={formatImageUrl(agencySettings.logo)} alt="" style={{ maxHeight: "64px", maxWidth: "260px", objectFit: "contain", display: "block", margin: "0 auto 24px" }} />
+      )}
       <div style={{ fontSize: "40px", fontWeight: 800, color: dark, lineHeight: 1.2 }}>Thank You!</div>
       <div style={{ width: "80px", height: "4px", background: primary, margin: "12px auto" }} />
-      <div style={{ fontSize: "13px", fontWeight: 700, letterSpacing: "4px", color: dark, textTransform: "uppercase" }}>{agencyName}</div>
+      <div style={{ color: "#444444" }}>We look forward to hosting you, {tripInfo.clientName || "Guest"}.</div>
+      {contacts.length > 0 && (
+        <div style={{ marginTop: "34px", background: dark, borderRadius: "16px", padding: "20px 10px", display: "flex" }}>
+          {contacts.map(({ Icon, label: name, text }, i) => (
+            <div key={name} style={{ flex: 1, minWidth: 0, padding: "0 8px", borderLeft: i ? "1px solid rgba(255,255,255,0.18)" : "none" }}>
+              <div style={{ display: "flex", justifyContent: "center" }}>{icon(Icon, 22, primary)}</div>
+              <div style={{ fontSize: "9.5px", fontWeight: 700, letterSpacing: "1.5px", textTransform: "uppercase", color: primary, marginTop: "6px" }}>{name}</div>
+              <div style={{ fontSize: "12.5px", fontWeight: 700, color: "#fff", marginTop: "2px", overflowWrap: "anywhere", lineHeight: 1.4 }}>{text}</div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div style={{ fontSize: "13px", fontWeight: 700, letterSpacing: "4px", color: dark, textTransform: "uppercase", marginTop: "26px" }}>{agencyName}</div>
+      {agencySettings.companyAddress && <div style={{ fontSize: "12px", color: "#444444", marginTop: "6px" }}>{agencySettings.companyAddress}</div>}
     </div>
   );
 
@@ -462,28 +491,117 @@ const SignatureTemplate = ({
             ),
         )
       : null,
-    { key: "end", wrap: { style: side }, items: [item("contact", contactBox), item("thanks", thankYou)] },
+    { key: "end", newPage: true, wrap: { style: side }, items: [item("closing", closingPage)] },
   ].filter(Boolean);
 
+  // ── Letterhead: header and footer on every page ─────────────────────
+  const style = letterheadOf(agencySettings.letterhead);
+  const tag = tripInfo.tripId ? `Trip #${tripInfo.tripId}` : null;
+  const logo = (height, { white = false, align = "right" } = {}) =>
+    agencySettings.logo ? (
+      <img
+        src={white && logoWhite ? logoWhite : logoUrl}
+        alt="Logo"
+        style={{
+          maxHeight: `${height}px`,
+          maxWidth: "210px",
+          objectFit: "contain",
+          display: "block",
+          marginLeft: align === "right" ? "auto" : 0,
+          // Until the white copy is ready (or if it can't be made), a CSS one.
+          filter: white && !logoWhite ? "brightness(0) invert(1)" : undefined,
+        }}
+      />
+    ) : (
+      <div style={{ fontSize: "16px", fontWeight: 800, letterSpacing: "2px", color: white ? "#fff" : dark, lineHeight: 1.2 }}>
+        {agencyName.toUpperCase()}
+      </div>
+    );
+  const tagText = { fontSize: "9.5px", fontWeight: 700, color: dark, marginTop: "4px", lineHeight: 1.3 };
+  const contactLine = (iconBox) =>
+    contacts.map(({ Icon, label: name, text }) => (
+      <span key={name} style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "10.5px", fontWeight: 700, color: dark, lineHeight: 1.3, whiteSpace: "nowrap" }}>
+        {iconBox ? (
+          <span style={{ width: `${iconBox.size}px`, height: `${iconBox.size}px`, borderRadius: "50%", background: iconBox.bg, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            {icon(Icon, Math.round(iconBox.size * 0.55), "#fff")}
+          </span>
+        ) : (
+          icon(Icon, 14, dark)
+        )}
+        {text}
+      </span>
+    ));
+
+  let headerOverlay;
+  if (style === "frame") {
+    headerOverlay = (
+      <>
+        <div style={{ position: "absolute", top: "36px", left: "30px", width: "196px", height: "50px", display: "flex", alignItems: "center" }}>
+          {logo(44, { white: true, align: "left" })}
+        </div>
+        {tag && (
+          <span style={{ position: "absolute", top: "44px", right: `${SIDE}px`, background: primary, color: dark, fontSize: "10px", fontWeight: 700, padding: "6px 16px", borderRadius: "20px", lineHeight: 1.3 }}>
+            {tag}
+          </span>
+        )}
+      </>
+    );
+  } else if (style === "bubbles") {
+    headerOverlay = (
+      <>
+        <div style={{ position: "absolute", top: "26px", left: `${SIDE}px` }}>{logo(50, { align: "left" })}</div>
+        <div style={{ position: "absolute", top: "16px", right: `${SIDE}px`, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "3px" }}>
+          {contacts.map(({ Icon, label: name, text }) => (
+            <span key={name} style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "10.5px", fontWeight: 700, color: dark, lineHeight: 1.3 }}>
+              {text}
+              <span style={{ width: "16px", height: "16px", borderRadius: "50%", background: dark, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                {icon(Icon, 9, "#fff")}
+              </span>
+            </span>
+          ))}
+          {tag && <div style={tagText}>{tag}</div>}
+        </div>
+      </>
+    );
+  } else {
+    headerOverlay = (
+      <div style={{ position: "absolute", top: style === "wave" ? "30px" : "42px", right: `${SIDE}px`, textAlign: "right" }}>
+        {logo(44)}
+        {tag && <div style={tagText}>{tag}</div>}
+      </div>
+    );
+  }
+
+  let footerOverlay = null;
+  if (style === "frame") {
+    footerOverlay = (
+      <div style={{ position: "absolute", top: "14px", left: "40px", right: "54px", height: "44px", display: "flex", alignItems: "center", justifyContent: "space-around" }}>
+        {contactLine(null)}
+      </div>
+    );
+  } else if (style !== "bubbles") {
+    footerOverlay = (
+      <div style={{ position: "absolute", top: "12px", left: `${SIDE}px`, display: "flex", gap: "26px" }}>
+        {contactLine({ size: 20, bg: style === "stripes" ? primary : dark })}
+      </div>
+    );
+  }
+
   const header = (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "72px", flexShrink: 0, padding: `0 ${SIDE}px`, borderBottom: "1px solid #EEF0F3" }}>
-      {agencySettings.logo ? (
-        <img src={formatImageUrl(agencySettings.logo)} alt="Logo" style={{ maxHeight: "48px", maxWidth: "210px", objectFit: "contain" }} />
-      ) : (
-        <span style={{ fontSize: "18px", fontWeight: 800, letterSpacing: "2px", color: dark }}>{agencyName.toUpperCase()}</span>
+    <>
+      {style === "frame" && (
+        <div style={{ position: "absolute", inset: "10px", border: `6px solid ${primary}`, borderRadius: "22px", pointerEvents: "none", zIndex: 1 }} />
       )}
-      {tripInfo.tripId && (
-        <span style={{ background: primary, color: "#fff", fontSize: "10px", fontWeight: 700, padding: "4px 14px", borderRadius: "20px" }}>
-          Trip #{tripInfo.tripId}
-        </span>
-      )}
-    </div>
+      <div style={{ position: "relative", height: `${HEADER_BOX.h}px`, flexShrink: 0 }}>
+        <LetterheadArt shapes={headerShapes(style, primary, dark)} box={HEADER_BOX} />
+        {headerOverlay}
+      </div>
+    </>
   );
   const footer = (
-    <div style={{ background: dark, color: "#fff", fontSize: "10.5px", fontWeight: 600, padding: `16px ${SIDE}px`, display: "flex", justifyContent: "space-between", gap: "10px", flexShrink: 0 }}>
-      <span>{agencySettings.email}</span>
-      <span>{agencySettings.website}</span>
-      <span>{agencySettings.whatsapp ? `WhatsApp: ${agencySettings.whatsapp}` : ""}</span>
+    <div style={{ position: "relative", height: `${FOOTER_BOX.h}px`, flexShrink: 0, marginTop: "auto" }}>
+      <LetterheadArt shapes={footerShapes(style, primary, dark)} box={FOOTER_BOX} />
+      {footerOverlay}
     </div>
   );
 

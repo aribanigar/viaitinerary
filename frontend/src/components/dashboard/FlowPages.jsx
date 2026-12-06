@@ -24,6 +24,7 @@ import React, { useLayoutEffect, useRef, useState, useEffect, useId } from "reac
 //   items: [{ key, node }],
 //   after,          // optional node right after the section's last item
 //   wrap: { className, style } | undefined,   // container around the table / each item
+//   newPage,        // optional: always start this section on a fresh page
 // }]
 
 const SAFETY_PX = 6;
@@ -141,6 +142,7 @@ export default function FlowPages({
     live.forEach((section, si) => {
       const el = root.querySelector(`[data-flow-section="${si}"]`);
       if (!el) return;
+      if (section.newPage) pushPage();
       const bar = el.querySelector("[data-flow-bar]")?.offsetHeight || 0;
       const after = el.querySelector("[data-flow-after]")?.offsetHeight || 0;
       let head = 0;
