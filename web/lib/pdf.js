@@ -1,4 +1,5 @@
 import React from "react";
+import { properCase as pc } from "@/lib/properCase";
 import {
   Document,
   Page,
@@ -120,7 +121,7 @@ function tripPackages(trip, hotels) {
   const base = Math.round(Number(trip.cost) || 0);
   return {
     stays: stays.map((a) => ({
-      city: txt(a.city || a.hotel?.city),
+      city: pc(a.city || a.hotel?.city),
       nights: a.checkIn && a.checkOut ? Math.max(1, Math.round((new Date(a.checkOut) - new Date(a.checkIn)) / 86400000)) : 1,
     })),
     packages: used.map((k) => {
@@ -457,15 +458,15 @@ function ItineraryDoc({ trip, settings }) {
                     { style: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 6 } },
                     h(Text, { style: { ...s.bold, color: WHITE, backgroundColor: green, fontSize: 10, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 5 } }, ordinal(i)),
                     h(Text, { style: { color: "#888", fontSize: 9, letterSpacing: 1 } }, "NIGHTS AT"),
-                    h(Text, { style: { ...s.bold, color: green, fontSize: 12 } }, txt(a.city) || "—"),
+                    h(Text, { style: { ...s.bold, color: green, fontSize: 12 } }, pc(a.city) || "—"),
                   ),
-                  h(Text, { style: { ...s.bold, color: green, fontSize: 21 } }, txt(a.name)),
+                  h(Text, { style: { ...s.bold, color: green, fontSize: 21 } }, pc(a.name)),
                   h(Stars, { count: parseInt(a.category) || 3, color: brand }),
                   h(
                     View,
                     { style: { flexDirection: "row", gap: 44, marginTop: 4 } },
                     h(View, {}, h(Text, { style: { color: "#888", fontSize: 8, letterSpacing: 1 } }, "ROOMS"), h(Text, { style: { ...s.bold, color: green, fontSize: 12 } }, txt(a.rooms) || "1")),
-                    h(View, {}, h(Text, { style: { color: "#888", fontSize: 8, letterSpacing: 1 } }, "MEAL PLAN"), h(Text, { style: { ...s.bold, color: green, fontSize: 12 } }, mealLabel(a.mealPlan) || "—")),
+                    h(View, {}, h(Text, { style: { color: "#888", fontSize: 8, letterSpacing: 1 } }, "MEAL PLAN"), h(Text, { style: { ...s.bold, color: green, fontSize: 12 } }, pc(mealLabel(a.mealPlan)) || "—")),
                   ),
                   // Optional hotels the client can pick instead ("Hotel A or Hotel B").
                   ...(() => {
@@ -487,7 +488,7 @@ function ItineraryDoc({ trip, settings }) {
                                   Text,
                                   { key: j },
                                   j > 0 ? "  or  " : "",
-                                  h(Text, { style: { ...s.bold, color: green } }, txt(o.name)),
+                                  h(Text, { style: { ...s.bold, color: green } }, pc(o.name)),
                                   diffText(o.diff, cur) ? ` (${diffText(o.diff, cur)})` : "",
                                 ),
                               ),
@@ -512,8 +513,8 @@ function ItineraryDoc({ trip, settings }) {
                               Text,
                               { style: { fontSize: 10, color: "#444" } },
                               h(Text, { style: { ...s.bold, color: brand } }, "OR  "),
-                              h(Text, { style: { ...s.bold, color: green } }, txt(o.name)),
-                              [txt(o.category), txt(o.room_type)].filter(Boolean).map((x) => `  ·  ${x}`).join(""),
+                              h(Text, { style: { ...s.bold, color: green } }, pc(o.name)),
+                              [txt(o.category), pc(o.room_type)].filter(Boolean).map((x) => `  ·  ${x}`).join(""),
                               supplementText(o.supplement, trip.currency)
                                 ? h(Text, { style: { ...s.bold, color: green } }, `  ·  ${supplementText(o.supplement, trip.currency)}`)
                                 : null,
@@ -565,7 +566,7 @@ function ItineraryDoc({ trip, settings }) {
                         Text,
                         { key: j, style: { fontSize: 9, color: TEXTGRAY, marginTop: j ? 2 : 0 } },
                         j > 0 ? "or " : "",
-                        h(Text, { style: { ...s.bold, color: green } }, txt(o.name)),
+                        h(Text, { style: { ...s.bold, color: green } }, pc(o.name)),
                         diffText(o.diff, cur) ? ` (${diffText(o.diff, cur)})` : "",
                       ),
                     ),
@@ -606,8 +607,8 @@ function ItineraryDoc({ trip, settings }) {
                 View,
                 { key: i, wrap: false, style: { flexDirection: "row", borderWidth: 1, borderTopWidth: 0, borderColor: "#ddd" } },
                 h(Text, { style: { flexGrow: 1, flexBasis: 0, padding: 14, fontSize: 10, color: TEXTGRAY } }, fmtDayLabel(t.date, i)),
-                h(Text, { style: { flexGrow: 1, flexBasis: 0, padding: 14, fontSize: 10, color: TEXTGRAY } }, txt(t.route || t.destination) || "—"),
-                h(Text, { style: { flexGrow: 1, flexBasis: 0, padding: 14, fontSize: 10, color: TEXTGRAY } }, `${t.quantity || 1} ${txt(t.vehicleType || t.vehicle?.name) || "Vehicle"}`),
+                h(Text, { style: { flexGrow: 1, flexBasis: 0, padding: 14, fontSize: 10, color: TEXTGRAY } }, pc(t.route || t.destination) || "—"),
+                h(Text, { style: { flexGrow: 1, flexBasis: 0, padding: 14, fontSize: 10, color: TEXTGRAY } }, `${t.quantity || 1} ${pc(t.vehicleType || t.vehicle?.name) || "Vehicle"}`),
               ),
             ),
           ),

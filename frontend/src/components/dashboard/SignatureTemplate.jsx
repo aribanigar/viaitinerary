@@ -1,6 +1,7 @@
 import React from "react";
 import FlowPages from "./FlowPages";
 import { parseStayDate } from "../../utils/hotelOptions";
+import { properCase } from "../../utils/properCase";
 import { ordinal, signatureOptions, transportByDay, toLines } from "../../utils/signatureOptions";
 
 // Signature (Package Options): one document with up to three hotel packages
@@ -274,7 +275,7 @@ const SignatureTemplate = ({
 
   // ── Transport ───────────────────────────────────────────────────────
   const tDays = transportByDay(transportation, tripInfo.startDate);
-  const vehicleLabel = (t) => `${t.quantity || 1} × ${t.vehicleType || "Vehicle"}`;
+  const vehicleLabel = (t) => `${t.quantity || 1} × ${properCase(t.vehicleType) || "Vehicle"}`;
   const vehiclesUsed = [...new Set(transportation.map(vehicleLabel))];
   const transportRows = tDays.flatMap((row) =>
     row.items.map((t, i) =>
@@ -294,7 +295,7 @@ const SignatureTemplate = ({
             )}
           </td>
           <td style={cell}>
-            {t.route || t.destination}
+            {properCase(t.route || t.destination)}
             {t.tripType && <div style={{ fontSize: "9.5px", fontWeight: 700, color: "#666666", textTransform: "uppercase" }}>{t.tripType}</div>}
             {t.remarks && <div style={{ fontSize: "10.5px", color: "#444444" }}>{t.remarks}</div>}
           </td>

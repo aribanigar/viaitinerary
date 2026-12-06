@@ -52,3 +52,16 @@ assert.equal(transportDayCount({ date: "25-12-2026", end_date: "2026-12-25" }), 
 const lbl = transportDayLabel({ date: "25-12-2026", endDate: "30-12-2026" }, "2026-12-25");
 assert.equal(`${lbl.dayText} (${lbl.dateText})`, "1st – 6th Day (25 Dec – 30 Dec)");
 console.log("transport days: all passed");
+
+// Proper Case (display only).
+const { properCase } = await import("../src/utils/properCase.js");
+assert.equal(properCase("super_deluxe"), "Super Deluxe");
+assert.equal(properCase("map"), "MAP");
+assert.equal(properCase("hotel grand mumtaz"), "Hotel Grand Mumtaz");
+assert.equal(properCase("McLeod ganj"), "McLeod Ganj");
+assert.equal(properCase("srinagar - gulmarg - srinagar"), "Srinagar - Gulmarg - Srinagar");
+assert.equal(properCase("tempo traveller (ac)"), "Tempo Traveller (AC)");
+assert.equal(properCase(null), "");
+const pcOpts = signatureOptions([{ id: 1, name: "pine spring", city: "pahalgam", roomType: "super_deluxe", mealPlan: "map", checkIn: "01-05-2026", checkOut: "02-05-2026" }], { cost: 1 });
+assert.deepEqual([pcOpts[0].cards[0].name, pcOpts[0].cards[0].city, pcOpts[0].cards[0].roomType, pcOpts[0].cards[0].mealPlan], ["Pine Spring", "Pahalgam", "Super Deluxe", "MAP"]);
+console.log("proper case: all passed");

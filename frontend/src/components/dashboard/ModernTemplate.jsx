@@ -1,4 +1,5 @@
 import { activityRow } from "../../utils/activityRows";
+import { properCase as pc } from "../../utils/properCase";
 import FlowPages from "./FlowPages";
 import { transportDayLabel } from "../../utils/transportDays";
 import React from "react";
@@ -840,7 +841,7 @@ const ModernTemplate = ({
                             }
                             return "1 NIGHT AT ";
                           })()}
-                          <b>{hotel.city || "City"}</b>
+                          <b>{pc(hotel.city) || "City"}</b>
                         </span>
                       </>
                     )}
@@ -851,7 +852,7 @@ const ModernTemplate = ({
                         margin: "10px 0",
                       }}
                     >
-                      {hotel.name}
+                      {pc(hotel.name)}
                     </h3>
                     {hotel.id !== "booked-by-guest" && (
                       <>
@@ -872,10 +873,10 @@ const ModernTemplate = ({
                             <p>ROOMS</p>
                             <b>{hotel.rooms || "-"}</b>
                           </div>
-                          {hotel.roomType && (
+                          {pc(hotel.roomType) && (
                             <div>
                               <p>ROOM TYPE</p>
-                              <b>{hotel.roomType}</b>
+                              <b>{pc(hotel.roomType)}</b>
                             </div>
                           )}
                           {totalExtraBeds > 0 && (
@@ -886,7 +887,7 @@ const ModernTemplate = ({
                           )}
                           <div>
                             <p>MEAL PLAN</p>
-                            <b>{hotel.mealPlan || "—"}</b>
+                            <b>{pc(hotel.mealPlan) || "—"}</b>
                           </div>
                         </div>
                         {hotelOptions.length > 0 && (
@@ -903,7 +904,7 @@ const ModernTemplate = ({
                                     {group.hotels.map((h, hIdx) => (
                                       <span key={hIdx} className="hotel-option-choice">
                                         {hIdx > 0 && <span className="hotel-option-meta">or </span>}
-                                        <b>{h.name}</b>
+                                        <b>{pc(h.name)}</b>
                                         {!h.isMain && starsLabel(h.category) && (
                                           <span className="hotel-option-stars"> {starsLabel(h.category)}</span>
                                         )}
@@ -922,19 +923,19 @@ const ModernTemplate = ({
                                     {opt.photo && (
                                       <img
                                         src={formatImageUrl(opt.photo)}
-                                        alt={opt.name}
+                                        alt={pc(opt.name)}
                                         className="hotel-option-thumb"
                                       />
                                     )}
-                                    <b>{opt.name}</b>
+                                    <b>{pc(opt.name)}</b>
                                     {starsLabel(opt.category) && (
                                       <span className="hotel-option-stars">
                                         {starsLabel(opt.category)}
                                       </span>
                                     )}
-                                    {opt.room_type && (
+                                    {pc(opt.room_type) && (
                                       <span className="hotel-option-meta">
-                                        {opt.room_type}
+                                        {pc(opt.room_type)}
                                       </span>
                                     )}
                                     {supplementLabel(opt.supplement, tripInfo.currency) && (
@@ -1040,7 +1041,7 @@ const ModernTemplate = ({
                       {cell.hotels.map((h, hIdx) => (
                         <div key={hIdx}>
                           {hIdx > 0 && "or "}
-                          <b>{h.name}</b>
+                          <b>{pc(h.name)}</b>
                           {diffLabel(h.diff, tripInfo.currency) && (
                             <span className="package-diff"> ({diffLabel(h.diff, tripInfo.currency)})</span>
                           )}
@@ -1112,7 +1113,7 @@ const ModernTemplate = ({
                     >
                       {item.tripType || "Transfer"}
                     </td>
-                    <td>{item.route}</td>
+                    <td>{pc(item.route)}</td>
                     <td
                       style={{
                         fontWeight: "800",
@@ -1122,7 +1123,7 @@ const ModernTemplate = ({
                     >
                       {item.quantity || "1"}
                     </td>
-                    <td>{item.vehicleType}</td>
+                    <td>{pc(item.vehicleType)}</td>
                   </tr>
                 );
                 }).map((node, i) => ({ key: `t${i}`, node })),

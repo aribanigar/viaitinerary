@@ -2,6 +2,7 @@
 // as hotel cards, and the transport rows by trip day. Pure, no React — so it
 // can be tested with plain Node (frontend/scripts/signature.test.mjs).
 
+import { properCase } from "./properCase.js";
 import { hotelOptionsOf, hotelPackages, optionStay, packageNamesOf, parseStayDate, stayNights } from "./hotelOptions.js";
 
 const DAY = 86400000;
@@ -85,17 +86,18 @@ export const signatureOptions = (accommodations, { startDate, cost, names, pax =
       const count = stayNights(stay.checkIn, stay.checkOut);
       const first = start && checkIn ? Math.max(1, dayDiff(start, checkIn) + 1) : null;
       // Other hotels in the same package: "Or Hotel B".
-      const others = (k === 0 ? hotelOptionsOf(stay).filter((o) => pkgOf(o) === 0) : inPkg.slice(1)).map((o) => o.name);
+      const others = (k === 0 ? hotelOptionsOf(stay).filter((o) => pkgOf(o) === 0) : inPkg.slice(1)).map((o) => properCase(o.name));
       return {
         key: `${k}-${stay.id}`,
         nights: first ? Array.from({ length: count }, (_, i) => first + i) : [],
         count,
         checkIn,
-        city: (opt && opt.city) || stay.city || "",
-        name: opt ? opt.name : stay.name,
+        // Display-only Proper Case ("super_deluxe" → "Super Deluxe", "map" → "MAP").
+        city: properCase((opt && opt.city) || stay.city),
+        name: properCase(opt ? opt.name : stay.name),
         category: opt ? opt.category || stay.category : stay.category,
-        roomType: opt ? opt.room_type || stay.roomType : stay.roomType,
-        mealPlan: opt ? opt.meal_plan || stay.mealPlan : stay.mealPlan,
+        roomType: properCase(opt ? opt.room_type || stay.roomType : stay.roomType),
+        mealPlan: properCase(opt ? opt.meal_plan || stay.mealPlan : stay.mealPlan),
         rooms: booked.rooms || 1,
         paxText: paxLine(booked, pax),
         photo: opt ? opt.photo || "" : stay.photo,

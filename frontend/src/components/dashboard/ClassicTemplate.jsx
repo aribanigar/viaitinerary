@@ -1,4 +1,5 @@
 import { activityRow } from "../../utils/activityRows";
+import { properCase as pc } from "../../utils/properCase";
 import { transportDayLabel } from "../../utils/transportDays";
 import FlowPages from "./FlowPages";
 import React from "react";
@@ -1043,26 +1044,26 @@ const ClassicTemplate = ({
                   key: `s${index}`,
                   node: (
                         <tr>
-                          <td>{hotel.city || "-"}</td>
+                          <td>{pc(hotel.city) || "-"}</td>
                           <td>
-                            {hotel.name || "-"}
+                            {pc(hotel.name) || "-"}
                             {!packageData && hotelOptionsOf(hotel).map((opt, optIdx) => (
                               <div
                                 key={optIdx}
                                 style={{ fontSize: "11px", color: "#666", marginTop: "2px" }}
                               >
-                                <b style={{ color: primaryColor }}>OR</b> {opt.name}
-                                {opt.room_type ? ` (${opt.room_type})` : ""}
+                                <b style={{ color: primaryColor }}>OR</b> {pc(opt.name)}
+                                {pc(opt.room_type) ? ` (${pc(opt.room_type)})` : ""}
                                 {supplementLabel(opt.supplement, tripInfo.currency)
                                   ? ` · ${supplementLabel(opt.supplement, tripInfo.currency)}`
                                   : ""}
                               </div>
                             ))}
                           </td>
-                          <td>{hotel.roomType || "-"}</td>
+                          <td>{pc(hotel.roomType) || "-"}</td>
                           <td>{hotel.rooms || "-"}</td>
                           <td>{getTotalExtraBeds(hotel) || "-"}</td>
-                          <td>{hotel.mealPlan || "-"}</td>
+                          <td>{pc(hotel.mealPlan) || "-"}</td>
                           <td>
                             {hotel.allDates
                               ? hotel.allDates.reduce((acc, dateObj) => {
@@ -1176,12 +1177,12 @@ const ClassicTemplate = ({
                                 formatImageUrl(hotel.photo) ||
                                 "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=400"
                               }
-                              alt={hotel.name}
+                              alt={pc(hotel.name)}
                               className="classic-hotel-image"
                             />
                             <div className="classic-hotel-info">
                               <div className="classic-hotel-name">
-                                {hotel.name || "Hotel"}, {hotel.city || "City"}
+                                {pc(hotel.name) || "Hotel"}, {pc(hotel.city) || "City"}
                               </div>
                               <div
                                 className="stars"
@@ -1219,21 +1220,21 @@ const ClassicTemplate = ({
                                   {hotel.rooms && (
                                     <span>{hotel.rooms} Rooms • </span>
                                   )}
-                                  {hotel.roomType && (
-                                    <span>{hotel.roomType}</span>
+                                  {pc(hotel.roomType) && (
+                                    <span>{pc(hotel.roomType)}</span>
                                   )}
                                   {totalExtraBeds > 0 && (
                                     <span>
-                                      {hotel.roomType ? " • " : ""}
+                                      {pc(hotel.roomType) ? " • " : ""}
                                       {totalExtraBeds} Extra Beds
                                     </span>
                                   )}
-                                  {hotel.mealPlan && (
+                                  {pc(hotel.mealPlan) && (
                                     <span>
-                                      {hotel.roomType || totalExtraBeds > 0
+                                      {pc(hotel.roomType) || totalExtraBeds > 0
                                         ? " • "
                                         : ""}
-                                      {hotel.mealPlan}
+                                      {pc(hotel.mealPlan)}
                                     </span>
                                   )}
                                 </div>
@@ -1264,7 +1265,7 @@ const ClassicTemplate = ({
                                         {group.hotels.map((h, hIdx) => (
                                           <span key={hIdx}>
                                             {hIdx > 0 && " or "}
-                                            <b>{h.name}</b>
+                                            <b>{pc(h.name)}</b>
                                             {diffLabel(h.diff, tripInfo.currency) && (
                                               <b style={{ color: secondaryColor }}>{` (${diffLabel(h.diff, tripInfo.currency)})`}</b>
                                             )}
@@ -1281,13 +1282,13 @@ const ClassicTemplate = ({
                                         {opt.photo && (
                                           <img
                                             src={formatImageUrl(opt.photo)}
-                                            alt={opt.name}
+                                            alt={pc(opt.name)}
                                             style={{ width: "44px", height: "32px", borderRadius: "5px", objectFit: "cover" }}
                                           />
                                         )}
-                                        <b>{opt.name}</b>
+                                        <b>{pc(opt.name)}</b>
                                         {opt.category ? ` · ${opt.category}` : ""}
-                                        {opt.room_type ? ` · ${opt.room_type}` : ""}
+                                        {pc(opt.room_type) ? ` · ${pc(opt.room_type)}` : ""}
                                         {supplementLabel(opt.supplement, tripInfo.currency) && (
                                           <b style={{ color: secondaryColor }}>
                                             {` · ${supplementLabel(opt.supplement, tripInfo.currency)}`}
@@ -1337,7 +1338,7 @@ const ClassicTemplate = ({
                         {cell.hotels.map((h, hIdx) => (
                           <div key={hIdx}>
                             {hIdx > 0 && "or "}
-                            <b>{h.name}</b>
+                            <b>{pc(h.name)}</b>
                             {diffLabel(h.diff, tripInfo.currency) && (
                               <span style={{ color: "#666", fontSize: "11px" }}>
                                 {` (${diffLabel(h.diff, tripInfo.currency)})`}
@@ -1423,7 +1424,7 @@ const ClassicTemplate = ({
                       >
                         {transport.tripType || "Transfer"}
                       </td>
-                      <td>{transport.route || "-"}</td>
+                      <td>{pc(transport.route) || "-"}</td>
                       <td
                         style={{
                           fontWeight: "700",
@@ -1432,7 +1433,7 @@ const ClassicTemplate = ({
                       >
                         {transport.quantity || "1"}
                       </td>
-                      <td>{transport.vehicleType || "-"}</td>
+                      <td>{pc(transport.vehicleType) || "-"}</td>
                     </tr>
                   );
                 }).map((node, i) => ({ key: `t${i}`, node })),
@@ -1576,7 +1577,7 @@ const ClassicTemplate = ({
                         {(() => {
                           const transport = transportation[day.day - 1];
                           return transport && transport.route
-                            ? ` : ${transport.route}`
+                            ? ` : ${pc(transport.route)}`
                             : "";
                         })()}
                       </div>
