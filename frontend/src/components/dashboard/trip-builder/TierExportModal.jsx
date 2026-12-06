@@ -8,7 +8,7 @@ import { stayNights, starsLabel, currencySymbolOf } from "../../../utils/hotelOp
  * (they share everything else — days, activities, guests, rooms, beds, cabs),
  * see both totals, then export both PDFs in one go.
  */
-const TierExportModal = ({ accommodations, hotels, tripId, currency, priceFor, onExport, onClose }) => {
+const TierExportModal = ({ accommodations, hotels, tripId, clientName, currency, priceFor, onExport, onClose }) => {
   const stays = useMemo(() => tierStays(accommodations), [accommodations]);
   const [picks, setPicks] = useState(() => defaultTierPicks(accommodations, hotels));
   const sym = currencySymbolOf(currency);
@@ -92,7 +92,7 @@ const TierExportModal = ({ accommodations, hotels, tripId, currency, priceFor, o
                   {sym}
                   {Number(totals[t.key] || 0).toLocaleString("en-IN")}
                 </div>
-                <div className="text-[10px] text-ink/40 truncate">{tierFileName(tripId, t.label)}</div>
+                <div className="text-[10px] text-ink/40 truncate">{tierFileName(clientName, tripId, t.label)}</div>
               </div>
             ))}
           </div>

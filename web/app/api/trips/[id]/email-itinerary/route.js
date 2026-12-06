@@ -5,6 +5,7 @@ import { adminIdOf } from "@/lib/scope";
 import { TRIP_INCLUDE } from "@/lib/trips";
 import { currencySymbol } from "@/lib/serialize";
 import { renderItineraryPdf } from "@/lib/pdf";
+import { itineraryFileName } from "@/lib/pdfFileName";
 import { mailerForAdminId, sendMail } from "@/lib/mailer";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +47,7 @@ export async function POST(request, { params }) {
   }
   if (!pdf) pdf = await renderItineraryPdf(trip, settings);
 
-  const filename = `${trip.tripId}_Itinerary.pdf`;
+  const filename = itineraryFileName(trip.clientName, trip.tripId);
   const title = trip.tripTitle || `Trip ${trip.tripId}`;
   const cost = trip.cost != null ? `${currencySymbol(trip.currency)}${Number(trip.cost).toLocaleString("en-IN")}` : "—";
   const agency = settings?.agencyName || "Your agency";

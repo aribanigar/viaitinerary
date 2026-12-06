@@ -4,6 +4,7 @@ import { userFromRequest } from "@/lib/auth";
 import { adminIdOf } from "@/lib/scope";
 import { TRIP_INCLUDE } from "@/lib/trips";
 import { renderItineraryPdf } from "@/lib/pdf";
+import { itineraryFileName } from "@/lib/pdfFileName";
 import { mailerForAdminId, sendMail } from "@/lib/mailer";
 import { ensureProposalToken, proposalStatus } from "@/lib/proposal";
 
@@ -77,7 +78,7 @@ export async function POST(request, { params }) {
           <p style="font-size:13px;color:#666">The itinerary PDF is attached as well. If the button doesn't work, open this link:<br>${esc(url)}</p>
           <p>Warm regards,<br>${esc(agency)}${settings?.contactPhone ? `<br>${esc(settings.contactPhone)}` : ""}</p>
         </div>`,
-        attachments: [{ filename: `${trip.tripId}_Itinerary.pdf`, content: pdf, contentType: "application/pdf" }],
+        attachments: [{ filename: itineraryFileName(trip.clientName, trip.tripId), content: pdf, contentType: "application/pdf" }],
       });
     } catch (err) {
       return NextResponse.json({ message: `Couldn't send the email: ${err.message}` }, { status: 502 });

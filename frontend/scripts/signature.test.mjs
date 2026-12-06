@@ -65,3 +65,13 @@ assert.equal(properCase(null), "");
 const pcOpts = signatureOptions([{ id: 1, name: "pine spring", city: "pahalgam", roomType: "super_deluxe", mealPlan: "map", checkIn: "01-05-2026", checkOut: "02-05-2026" }], { cost: 1 });
 assert.deepEqual([pcOpts[0].cards[0].name, pcOpts[0].cards[0].city, pcOpts[0].cards[0].roomType, pcOpts[0].cards[0].mealPlan], ["Pine Spring", "Pahalgam", "Super Deluxe", "MAP"]);
 console.log("proper case: all passed");
+
+// PDF file names.
+const { itineraryFileName } = await import("../src/utils/pdfFileName.js");
+const { tierFileName } = await import("../src/utils/tierExport.js");
+assert.equal(itineraryFileName("Rahul Sharma", "TRP817372"), "Rahul Sharma-TRP817372-Itinerary.pdf");
+assert.equal(itineraryFileName("Ms. Haniya / Khan", "TRP777555"), "Ms. Haniya  Khan-TRP777555-Itinerary.pdf".replace("  ", " "));
+assert.equal(itineraryFileName("", "TRP1"), "TRP1-Itinerary.pdf");
+assert.equal(tierFileName("C", "TRP555111", "Budget"), "C-TRP555111-Budgeted.pdf");
+assert.equal(tierFileName("C", "TRP555111", "Premium"), "C-TRP555111-Premium.pdf");
+console.log("file names: all passed");

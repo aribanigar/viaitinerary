@@ -13,6 +13,7 @@ import {
   hotelCategoryLabel,
 } from "./hotelRates.js";
 import { hotelOptionsOf, optionStay } from "./hotelOptions.js";
+import { itineraryFileName } from "./pdfFileName.js";
 
 export const TIERS = [
   { key: "budget", label: "Budget" },
@@ -147,9 +148,9 @@ export const tierAccommodations = (accommodations, picks = {}, hotels = []) =>
     return swapStayHotel(stay, hotel);
   });
 
-/** "TRP592618 Premium Itinerary.pdf" */
-export const tierFileName = (tripId, tierLabel) =>
-  `${String(tripId || "Trip").trim()} ${tierLabel} Itinerary.pdf`.replace(/[\\/:*?"<>|]+/g, "-");
+/** "Guest Name-TRP592618-Budgeted.pdf" / "…-Premium.pdf" */
+export const tierFileName = (clientName, tripId, tierLabel) =>
+  itineraryFileName(clientName, tripId, tierLabel === "Budget" ? "Budgeted" : tierLabel);
 
 /** "Kashmir Explorer" → "Kashmir Explorer (Premium)"; an existing tier tag is replaced. */
 export const tierTitle = (title, tierLabel) => {

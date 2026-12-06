@@ -4,6 +4,7 @@ import { userFromRequest } from "@/lib/auth";
 import { adminIdOf } from "@/lib/scope";
 import { TRIP_INCLUDE } from "@/lib/trips";
 import { renderItineraryPdf } from "@/lib/pdf";
+import { itineraryFileName, contentDisposition } from "@/lib/pdfFileName";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -22,7 +23,7 @@ export async function GET(request, { params }) {
   return new Response(buffer, {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${trip.tripId}_Itinerary.pdf"`,
+      "Content-Disposition": contentDisposition("attachment", itineraryFileName(trip.clientName, trip.tripId)),
     },
   });
 }

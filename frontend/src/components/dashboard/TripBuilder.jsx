@@ -82,6 +82,7 @@ import { tripChecklist, pendingByTab } from "../../utils/tripChecklist";
 import { optionSupplement, hotelPackages } from "../../utils/hotelOptions";
 import { TIERS, tierAccommodations, tierFileName, tierTitle } from "../../utils/tierExport";
 import { transportDayCount } from "../../utils/transportDays";
+import { itineraryFileName } from "../../utils/pdfFileName";
 import {
   DRAFT_KEY,
   useTripBuilderData,
@@ -1376,7 +1377,7 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
       setExporting(true);
       // WYSIWYG: export exactly what the live preview shows (any template).
       const { exportPreviewToPdf } = await import("../../utils/exportPdf");
-      await exportPreviewToPdf(`${tripInfo.tripId || "Trip"}_Itinerary.pdf`);
+      await exportPreviewToPdf(itineraryFileName(tripInfo.clientName, tripInfo.tripId));
       logSendForAmendmentHistory("export");
     } catch (err) {
       console.error("PDF generation error:", err);
@@ -1429,10 +1430,10 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
           tierLabel: tier.label,
         });
         await waitForPreview(accs);
-        await exportPreviewToPdf(tierFileName(savedInfo.tripId, tier.label));
+        await exportPreviewToPdf(tierFileName(savedInfo.clientName, savedInfo.tripId, tier.label));
         done.push(tier.label);
       }
-      toast.success(`Exported ${done.map((l) => tierFileName(savedInfo.tripId, l)).join(" and ")}`);
+      toast.success(`Exported ${done.map((l) => tierFileName(savedInfo.clientName, savedInfo.tripId, l)).join(" and ")}`);
       logSendForAmendmentHistory("export");
     } catch (err) {
       console.error("Budget/Premium export error:", err);
@@ -1491,7 +1492,7 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
         : null;
     return emailItineraryToMe(token, tripId, {
       pdfBase64,
-      filename: `${tripId}_Itinerary.pdf`,
+      filename: itineraryFileName(tripInfo.clientName, tripId),
     });
   };
 
@@ -2161,7 +2162,7 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
       setSharing(true);
       const { exportPreviewToPdfBlob } = await import("../../utils/exportPdf");
       const blob = await exportPreviewToPdfBlob();
-      const filename = `${tripInfo.tripId || "Trip"}_Itinerary.pdf`;
+      const filename = itineraryFileName(tripInfo.clientName, tripInfo.tripId);
       const file = new File([blob], filename, { type: "application/pdf" });
 
       // Web Share API (mobile Chrome/Safari): opens the native share sheet
@@ -2974,6 +2975,7 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
           accommodations={accommodations}
           hotels={masterHotels}
           tripId={tripInfo.tripId}
+          clientName={tripInfo.clientName}
           currency={tripInfo.currency}
           priceFor={tierPriceFor}
           onExport={handleTierExport}

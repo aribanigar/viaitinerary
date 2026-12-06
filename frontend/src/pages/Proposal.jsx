@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { itineraryFileName } from "../utils/pdfFileName";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { toast } from "react-toastify";
@@ -318,7 +319,7 @@ export default function Proposal() {
     setDownloading(true);
     try {
       const { exportPreviewToPdf } = await import("../utils/exportPdf");
-      await exportPreviewToPdf(`${trip.trip_id || "Trip"}_Itinerary.pdf`, { proposalToken: token });
+      await exportPreviewToPdf(itineraryFileName(trip.client_name, trip.trip_id), { proposalToken: token });
     } catch {
       toast.error("Couldn't create the PDF. Please try again.");
     } finally {
