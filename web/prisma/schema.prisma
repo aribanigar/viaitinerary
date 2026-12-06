@@ -215,6 +215,8 @@ model Accommodation {
   cancellationCharge    Decimal?  @map("cancellation_charge") @db.Decimal(12, 2)
   cancellationNote      String?   @map("cancellation_note")
   alternateOptions      Json?     @map("alternate_options")
+  // Signature template: print "/ Similar" after the hotel name. Off for new stays.
+  showSimilar           Boolean   @default(false) @map("show_similar")
   markupPercentage      Decimal?  @map("markup_percentage") @db.Decimal(6, 2)
   // Supplier confirmation (Phase 3): the hotel/cab is sent a request with a
   // no-login link (/s/:supplierToken) and confirms or declines it there, or

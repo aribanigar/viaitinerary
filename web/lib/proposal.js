@@ -86,6 +86,7 @@ export function publicTrip(trip) {
         extra_beds_above_12_count: a.extraBedsAbove12Count,
         extra_adult_count: a.extraAdultCount ?? 0,
         meal_plan: a.mealPlan,
+        show_similar: a.showSimilar ?? false,
         room_type: a.roomType,
         check_in: dateOnly(a.checkIn),
         check_out: dateOnly(a.checkOut),

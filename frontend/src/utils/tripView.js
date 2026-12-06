@@ -220,6 +220,7 @@ export function mapSavedTrip(
         category: item.category,
         rooms: item.rooms || "1",
         mealPlan: item.meal_plan || item.mealPlan,
+        showSimilar: item.show_similar ?? item.showSimilar ?? false,
         roomType: item.room_type || item.roomType || "Deluxe",
         pricePerRoom: item.price_per_room || item.pricePerRoom || "",
         cnbCount: item.cnb_count || item.cnbCount || "0",

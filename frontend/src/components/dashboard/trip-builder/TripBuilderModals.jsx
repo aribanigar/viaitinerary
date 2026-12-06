@@ -699,7 +699,7 @@ export const HotelModal = ({
                   ...hotelForm,
                   alternateOptions: [
                     ...(hotelForm.alternateOptions || []),
-                    { hotel_id: null, name: "", category: "", room_type: "", meal_plan: "", price: "", photo: "", package: 0 },
+                    { hotel_id: null, name: "", category: "", room_type: "", meal_plan: "", price: "", photo: "", package: 0, show_similar: false },
                   ],
                 })
               }
@@ -878,10 +878,30 @@ export const HotelModal = ({
                     </label>
                   ))}
                 </div>
+                <label className="flex items-center gap-2 text-[10px] font-semibold text-ink/60 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={opt.show_similar === true}
+                    onChange={(e) => updateAlt({ show_similar: e.target.checked })}
+                    className="w-3.5 h-3.5 rounded accent-accent"
+                  />
+                  Show &quot;/ Similar&quot; (Signature)
+                </label>
               </div>
             );
           })}
         </div>
+
+        <label className="flex items-center gap-2 text-[11px] font-semibold text-ink/70 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={hotelForm.showSimilar === true}
+            onChange={(e) => setHotelForm({ ...hotelForm, showSimilar: e.target.checked })}
+            className="w-4 h-4 rounded accent-accent"
+          />
+          Show &quot;/ Similar&quot; after the hotel name
+          <span className="font-medium text-ink/40">(Signature template)</span>
+        </label>
 
         {isEditing && (
           <div className="pt-2 border-t border-black/5">

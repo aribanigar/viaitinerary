@@ -49,6 +49,7 @@ export function serializeAccommodation(a) {
     extra_beds_above_12_count: a.extraBedsAbove12Count,
     extra_adult_count: a.extraAdultCount ?? 0,
     meal_plan: a.mealPlan,
+    show_similar: a.showSimilar ?? false,
     room_type: a.roomType,
     price_per_room: num(a.pricePerRoom),
     bed_prices: a.bedPrices ?? [],
