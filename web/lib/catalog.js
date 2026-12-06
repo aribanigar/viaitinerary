@@ -95,7 +95,9 @@ export function catalogCollection({ model, mapBody, serialize, searchField = "na
 }
 
 /** Build show/update/delete handlers for a catalog model (numeric :id). */
-export function catalogItem({ model, mapBody, serialize, include }) {
+// afterUpdate(before, updated): optional follow-up after a successful PUT
+// (e.g. lib/resourceSync.js carrying the change into open trips).
+export function catalogItem({ model, mapBody, serialize, include, afterUpdate }) {
   async function scoped(request, id) {
     const user = await userFromRequest(request);
     if (!user) return { error: unauth() };
@@ -126,6 +128,7 @@ export function catalogItem({ model, mapBody, serialize, include }) {
         prisma[model].update({ where: { id: r.item.id }, data: mapped.data, ...(include ? { include } : {}) }),
         ownerOf(r.user, r.adminId),
       ]);
+      if (afterUpdate) await afterUpdate(r.item, updated);
       return NextResponse.json(serialize({ ...updated, user: owner }));
     },
     async DELETE(request, { params }) {
