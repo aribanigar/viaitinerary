@@ -81,6 +81,7 @@ import { formatTripImageUrl, normalizeAccommodation } from "../../utils/tripView
 import { tripChecklist, pendingByTab } from "../../utils/tripChecklist";
 import { optionSupplement, hotelPackages } from "../../utils/hotelOptions";
 import { TIERS, tierAccommodations, tierFileName, tierTitle } from "../../utils/tierExport";
+import { transportDayCount } from "../../utils/transportDays";
 import {
   DRAFT_KEY,
   useTripBuilderData,
@@ -563,6 +564,7 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
     route: "",
     destination: "",
     date: "",
+    endDate: "",
     vehicleType: "",
     quantity: 1,
     remarks: "",
@@ -681,6 +683,7 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
         route: "",
         destination: "",
         date: "",
+        endDate: "",
         vehicleType: "",
         quantity: 1,
         remarks: "",
@@ -761,6 +764,7 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
       route: transport.route,
       destination: transport.destination || "",
       date: transport.date,
+      endDate: transport.endDate || "",
       vehicleType: transport.vehicleType,
       quantity: transport.quantity || 1,
       remarks: transport.remarks,
@@ -910,7 +914,8 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
     // minimum km per day (without that, only one km was counted).
     const perKm = vehicle.rate_type === "per_km" ? Number(vehicle.min_km_per_day) || 1 : 1;
     const price = parseFloat(vehicle.price || 0) * perKm;
-    return price * (parseInt(item.quantity, 10) || 1);
+    // "Till Date": rate × vehicles × days.
+    return price * (parseInt(item.quantity, 10) || 1) * transportDayCount(item);
   };
 
   const calculateActivityCost = (item) => tripActivityTotal(item);
@@ -1224,6 +1229,7 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
         destination: item.destination,
         route: item.route,
         date: item.date,
+        end_date: item.endDate || null,
         vehicle_type: item.vehicleType,
         quantity: item.quantity || 1,
         remarks: item.remarks,

@@ -259,6 +259,7 @@ export function mapSavedTrip(
     destination: item.destination,
     route: item.route,
     date: item.date,
+    endDate: item.end_date || item.endDate || "",
     vehicleType: item.vehicle_type || item.vehicleType,
     quantity: item.quantity || 1,
     remarks: item.remarks,

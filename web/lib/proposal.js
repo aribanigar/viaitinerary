@@ -110,6 +110,7 @@ export function publicTrip(trip) {
       destination: t.destination,
       route: t.route,
       date: dateOnly(t.date),
+      end_date: dateOnly(t.endDate),
       vehicle_type: t.vehicleType,
       quantity: t.quantity,
       remarks: t.remarks,

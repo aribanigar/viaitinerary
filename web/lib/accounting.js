@@ -65,7 +65,12 @@ function transportationCost(trans) {
   const price = num(trans.vehicle?.price) * perKm;
   let qty = num(trans.quantity) || 1;
   if (qty <= 0) qty = 1;
-  return Math.max(0, price * qty);
+  // "Till Date": every day from date to endDate, both included.
+  const days =
+    trans.date && trans.endDate
+      ? Math.max(1, Math.round((new Date(trans.endDate) - new Date(trans.date)) / 86400000) + 1)
+      : 1;
+  return Math.max(0, price * qty * days);
 }
 
 async function upsertObligation(key, payload) {

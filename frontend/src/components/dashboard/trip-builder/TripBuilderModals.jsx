@@ -1078,6 +1078,30 @@ export const TransportModal = ({
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-ink/45 uppercase tracking-[0.12em] mb-1.5">
+              Till Date <span className="normal-case tracking-normal font-medium text-ink/35">(optional)</span>
+            </label>
+            <DatePicker
+              value={transportForm.endDate || ""}
+              onChange={(dateString) => setTransportForm({ ...transportForm, endDate: dateString })}
+              className="w-full"
+              options={{
+                dateFormat: "d-m-Y",
+                minDate: transportForm.date || tripInfo.startDate || null,
+                highlightRangeStart: tripInfo.startDate,
+                highlightRangeEnd: tripEnd,
+              }}
+            />
+            {transportForm.endDate && (
+              <p className="mt-1.5 ml-1 text-[10px] font-medium text-[#9aa3b2]">
+                One row for every day till then, priced per day.{" "}
+                <button type="button" className="underline" onClick={() => setTransportForm({ ...transportForm, endDate: "" })}>
+                  Clear
+                </button>
+              </p>
+            )}
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-ink/45 uppercase tracking-[0.12em] mb-1.5">
               Vehicle
             </label>
             <select

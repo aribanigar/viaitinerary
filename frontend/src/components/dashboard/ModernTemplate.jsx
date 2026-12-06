@@ -1,5 +1,6 @@
 import { activityRow } from "../../utils/activityRows";
 import FlowPages from "./FlowPages";
+import { transportDayLabel } from "../../utils/transportDays";
 import React from "react";
 import { Star } from "lucide-react";
 import ClassicTemplate from "./ClassicTemplate";
@@ -1078,6 +1079,10 @@ const ModernTemplate = ({
                 return (
                   <tr>
                     <td>
+                      {item.endDate ? (() => {
+                        const label = transportDayLabel(item, tripInfo.startDate, dayNumber);
+                        return `${label.dayText} (${label.dateText})`;
+                      })() : (<>
                       {dayNumber}
                       {dayNumber % 10 === 1 && dayNumber % 100 !== 11
                         ? "st"
@@ -1095,6 +1100,7 @@ const ModernTemplate = ({
                           })
                         : item.date || "—"}
                       )
+                      </>)}
                     </td>
                     <td
                       style={{

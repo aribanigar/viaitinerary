@@ -248,6 +248,9 @@ model Transportation {
   destination String?
   route       String?
   date        DateTime?
+  // Optional "Till Date": one row for a cab booked several days in a row
+  // (date … endDate, both included); priced per day.
+  endDate     DateTime? @map("end_date")
   vehicleType String?   @map("vehicle_type")
   quantity    Int       @default(1)
   remarks     String?

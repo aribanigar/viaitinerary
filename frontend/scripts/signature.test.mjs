@@ -43,3 +43,12 @@ assert.equal(t[1].day, 7);
 assert.deepEqual(toLines("• one\n\n- two\n<p>three</p>"), ["one", "two", "three"]);
 assert.deepEqual(toLines([{ content: "x" }, "y"]), ["x", "y"]);
 console.log("signature: all passed");
+
+// Till Date helpers (cost × days, one-row label).
+const { transportDayCount, transportDayLabel } = await import("../src/utils/transportDays.js");
+assert.equal(transportDayCount({ date: "25-12-2026", endDate: "30-12-2026" }), 6);
+assert.equal(transportDayCount({ date: "25-12-2026" }), 1);
+assert.equal(transportDayCount({ date: "25-12-2026", end_date: "2026-12-25" }), 1);
+const lbl = transportDayLabel({ date: "25-12-2026", endDate: "30-12-2026" }, "2026-12-25");
+assert.equal(`${lbl.dayText} (${lbl.dateText})`, "1st – 6th Day (25 Dec – 30 Dec)");
+console.log("transport days: all passed");

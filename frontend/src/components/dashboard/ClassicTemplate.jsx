@@ -1,4 +1,5 @@
 import { activityRow } from "../../utils/activityRows";
+import { transportDayLabel } from "../../utils/transportDays";
 import FlowPages from "./FlowPages";
 import React from "react";
 import {
@@ -1393,7 +1394,8 @@ const ClassicTemplate = ({
                     (dayNum % 100 < 10 || dayNum % 100 > 20)
                       ? suffixes[(dayNum % 10) - 1]
                       : "th";
-                  const dayLabel = dayNum + suffix + " Day";
+                  const range = transport.endDate ? transportDayLabel(transport, tripInfo.startDate, dayNum) : null;
+                  const dayLabel = range ? range.dayText : dayNum + suffix + " Day";
 
                   return (
                     <tr>
@@ -1407,7 +1409,7 @@ const ClassicTemplate = ({
                               marginTop: "2px",
                             }}
                           >
-                            ({formatDate(transport.date)})
+                            ({range ? range.dateText : formatDate(transport.date)})
                           </div>
                         )}
                       </td>

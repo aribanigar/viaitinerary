@@ -322,7 +322,9 @@ export function bookingChanged(kind, before, after) {
       (!!before.cancelledAt) !== (!!after.cancelledAt)
     );
   }
-  return d(before.date) !== d(after.date) || s(before.vehicleType) !== s(after.vehicleType) || s(before.route) !== s(after.route);
+  // endDate undefined = not sent (unchanged).
+  const endChanged = after.endDate !== undefined && d(before.endDate) !== d(after.endDate);
+  return d(before.date) !== d(after.date) || endChanged || s(before.vehicleType) !== s(after.vehicleType) || s(before.route) !== s(after.route);
 }
 
 // ── daily operations board ───────────────────────────────────────────────
