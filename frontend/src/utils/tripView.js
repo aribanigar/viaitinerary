@@ -64,6 +64,7 @@ export function mapAgencySettings(settings, configuredDefaultTripImage) {
     brandColor: settings.brand_color,
     secondaryColor: settings.secondary_color,
     fontFamily: settings.font_family,
+    letterhead: settings.letterhead || "wave",
     logo: settings.logo_url || settings.logo_path,
     tagline:
       settings.tagline ||

@@ -5,6 +5,7 @@ import { adminIdOf } from "@/lib/scope";
 import { settingsToCamel, SETTINGS_DEFAULTS } from "@/lib/serialize";
 import { persistImage } from "@/lib/storage";
 import { parseVoiceId } from "@/lib/chingVoice";
+import { LETTERHEADS } from "@/lib/letterhead";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,6 +21,7 @@ const FIELD_MAP = {
   brandColor: "brandColor",
   secondaryColor: "secondaryColor",
   fontFamily: "fontFamily",
+  letterhead: "pdfLetterhead",
   logo: "logoPath",
   confirmationHeroImage: "confirmationHeroImage",
   defaultTripImage: "defaultTripImagePath",
@@ -92,6 +94,9 @@ export async function PUT(request) {
     // Non-nullable counters: an empty value means "back to the default".
     for (const col of ["balanceDueDays", "followUpAfterHours", "maxFollowUps", "paymentReminderAfterDays"]) {
       if (data[col] === null || Number.isNaN(data[col])) delete data[col];
+    }
+    if (data.pdfLetterhead !== undefined && data.pdfLetterhead !== null && !LETTERHEADS.includes(data.pdfLetterhead)) {
+      return NextResponse.json({ message: `Letterhead must be one of: ${LETTERHEADS.join(", ")}.` }, { status: 422 });
     }
     if (data.advancePercentage === "") data.advancePercentage = null;
     if (body.clearSmtpPassword) data.smtpAppPassword = null;

@@ -587,6 +587,8 @@ model AgencySetting {
   secondaryColor       String?  @map("secondary_color")
   fontFamily           String?  @map("font_family")
   logoPath             String?  @map("logo_path")
+  // Signature PDF header / footer design: wave | stripes | bubbles | frame.
+  pdfLetterhead        String?  @map("pdf_letterhead")
   tagline                   String?
   greetingMessage           String?  @map("greeting_message")
   confirmationMessage       String?  @map("confirmation_message")
