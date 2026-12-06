@@ -104,6 +104,10 @@ export default function FlowPages({
     const avail = root.querySelector("[data-flow-space]")?.offsetHeight || 0;
     if (!avail) return;
     const pageHeight = root.querySelector("[data-flow-probe]")?.offsetHeight || 0;
+    // getBoundingClientRect() is in zoomed px (the builder preview uses CSS
+    // `zoom`) while offsetHeight / scrollHeight are not: bring rects back.
+    const scale = root.getBoundingClientRect().width / (root.offsetWidth || 1) || 1;
+    const rectH = (node) => (node ? node.getBoundingClientRect().height / scale : 0);
     const sig = `${avail}:${root.offsetHeight}:${live.length}`;
     const penalty = penaltyState.sig === sig ? penaltyState.map : {};
 
@@ -145,12 +149,12 @@ export default function FlowPages({
       if (section.table) {
         const wrap = el.querySelector("[data-flow-table]");
         const rows = Array.from(wrap.querySelectorAll("tbody > tr"));
-        heights = rows.map((r) => r.getBoundingClientRect().height);
-        head = wrap.querySelector("thead")?.getBoundingClientRect().height || 0;
+        heights = rows.map(rectH);
+        head = rectH(wrap.querySelector("thead"));
         const rowsSum = heights.reduce((n, h) => n + h, 0);
-        frame = Math.max(0, wrap.getBoundingClientRect().height - rowsSum - head);
+        frame = Math.max(0, rectH(wrap) - rowsSum - head);
       } else {
-        heights = Array.from(el.querySelectorAll("[data-flow-item]")).map((n) => n.getBoundingClientRect().height);
+        heights = Array.from(el.querySelectorAll("[data-flow-item]")).map(rectH);
       }
       let i = 0;
       while (i < heights.length) {
