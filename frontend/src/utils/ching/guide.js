@@ -213,7 +213,7 @@ const valueSaid = (key, vals) => {
   if (key === 'gst') return v ? 'included' : 'not included'
   if (key === 'nights') return `${v} night${v === 1 ? '' : 's'}`
   if (key === 'startDate') return fmtDate(v)
-  if (key === 'template') return v === 'ClassicTemplate' ? 'Classic Professional' : 'Modern Elegant'
+  if (key === 'template') return v === 'ClassicTemplate' ? 'Classic Professional' : v === 'SignatureTemplate' ? 'Signature (Package Options)' : 'Modern Elegant'
   return `"${v}"`
 }
 
@@ -273,6 +273,7 @@ function infoAnswer(key, text, ctx, st) {
     case 'template':
       if (/\b(?:modern|elegant|first)\b/.test(t)) return { template: 'ModernTemplate' }
       if (/\b(?:classic|professional|second)\b/.test(t)) return { template: 'ClassicTemplate' }
+      if (/\b(?:signature|package options?|third)\b/.test(t)) return { template: 'SignatureTemplate' }
       return null
     case 'gst':
       if (/\b(?:no|without|exclude|don't|dont|nahi)\b/.test(t)) return { includeGST: false }

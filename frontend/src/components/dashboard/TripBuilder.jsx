@@ -1393,7 +1393,7 @@ const TripBuilder = ({ mode, embedded = false, embeddedTripId = null }) => {
     const started = Date.now();
     while (Date.now() - started < 6000) {
       await new Promise((r) => setTimeout(r, 150));
-      const el = document.querySelector(".trip-preview-wrapper, .classic-template-wrapper");
+      const el = document.querySelector(".trip-preview-wrapper, .classic-template-wrapper, .signature-template-wrapper");
       const text = (el?.innerText || "").toLowerCase();
       if (el && names.every((n) => text.includes(n))) break;
     }

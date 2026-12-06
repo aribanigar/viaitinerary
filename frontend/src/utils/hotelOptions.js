@@ -20,7 +20,7 @@ export const starsLabel = (category) => {
 };
 
 /** "d-m-Y", "Y-m-d", ISO string or Date → Date (local midnight), or null. */
-const parseStayDate = (value) => {
+export const parseStayDate = (value) => {
   if (!value) return null;
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
   const parts = String(value).slice(0, 10).split("-");

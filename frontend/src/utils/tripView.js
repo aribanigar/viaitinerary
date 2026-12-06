@@ -69,6 +69,8 @@ export function mapAgencySettings(settings, configuredDefaultTripImage) {
       settings.tagline ||
       "BOOK VERIFIED HOTELS, CABS, TOUR PACKAGES, ACTIVITIES & EXPERIENCES",
     greetingMessage: settings.greeting_message,
+    upiId: settings.upi_id || "",
+    advancePercentage: settings.advance_percentage ?? null,
     beneficiaryName: settings.beneficiary_name,
     bankName: settings.bank_name || settings.bankName,
     accountNumber: settings.account_number,

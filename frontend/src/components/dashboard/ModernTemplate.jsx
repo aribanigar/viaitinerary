@@ -3,6 +3,7 @@ import FlowPages from "./FlowPages";
 import React from "react";
 import { Star } from "lucide-react";
 import ClassicTemplate from "./ClassicTemplate";
+import SignatureTemplate from "./SignatureTemplate";
 import {
   hotelOptionsOf,
   hotelOptionsKey,
@@ -145,6 +146,22 @@ const ModernTemplate = ({
     basePrice: tripInfo.cost,
     names: tripInfo.hotelPackageNames,
   });
+
+  if (tripInfo.template === "SignatureTemplate") {
+    return (
+      <SignatureTemplate
+        tripInfo={tripInfo}
+        itinerary={itinerary}
+        accommodations={accommodations}
+        transportation={transportation}
+        agencySettings={agencySettings}
+        inclusions={inclusions}
+        exclusions={exclusions}
+        policies={policies}
+        includeGST={includeGST}
+      />
+    );
+  }
 
   if (tripInfo.template === "ClassicTemplate") {
     return (

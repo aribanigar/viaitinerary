@@ -192,6 +192,9 @@ export function serializeSettings(s) {
     logo_url: s.logoPath,
     tagline: s.tagline,
     greeting_message: s.greetingMessage,
+    // Signature template's booking line (client-facing, like the bank details).
+    upi_id: s.upiId || "",
+    advance_percentage: s.advancePercentage == null ? null : Number(s.advancePercentage),
     confirmation_message: s.confirmationMessage,
     beneficiary_name: s.beneficiaryName,
     bank_name: s.bankName,

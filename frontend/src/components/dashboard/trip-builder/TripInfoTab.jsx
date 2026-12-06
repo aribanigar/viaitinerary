@@ -12,6 +12,7 @@ import {
   Settings as SettingsIcon,
   Sparkles,
   BookOpen,
+  Layers,
   Trash2,
   Users,
   X,
@@ -62,8 +63,8 @@ const TripInfoTab = ({
   const { token } = useAuth();
   const [coverUploading, setCoverUploading] = useState(false);
   const resolvedTemplate =
-    tripInfo.template === "ClassicTemplate"
-      ? "ClassicTemplate"
+    tripInfo.template === "ClassicTemplate" || tripInfo.template === "SignatureTemplate"
+      ? tripInfo.template
       : "ModernTemplate";
   const isModernTemplate = resolvedTemplate === "ModernTemplate";
 
@@ -88,6 +89,7 @@ const TripInfoTab = ({
           {[
             { value: "ModernTemplate", label: "Modern Elegant", Icon: Sparkles },
             { value: "ClassicTemplate", label: "Classic Professional", Icon: BookOpen },
+            { value: "SignatureTemplate", label: "Signature (Package Options)", Icon: Layers },
           ].map(({ value, label, Icon }) => {
             const active = resolvedTemplate === value;
             return (

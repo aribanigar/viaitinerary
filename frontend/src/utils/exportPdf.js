@@ -101,7 +101,7 @@ async function inlineExternalImages(node, proposalToken) {
 async function buildPreviewPdf({ proposalToken } = {}) {
   // the preview renders either the Modern or Classic template wrapper
   const source = document.querySelector(
-    ".trip-preview-wrapper, .classic-template-wrapper",
+    ".trip-preview-wrapper, .classic-template-wrapper, .signature-template-wrapper",
   );
   if (!source) throw new Error("Preview not found");
 
@@ -136,7 +136,9 @@ async function buildPreviewPdf({ proposalToken } = {}) {
     await new Promise((r) => setTimeout(r, 250));
 
     const pages = Array.from(
-      clone.querySelectorAll(isModern ? ".page" : ".classic-page"),
+      clone.querySelectorAll(
+        isModern ? ".page" : source.classList.contains("signature-template-wrapper") ? ".sig-page" : ".classic-page",
+      ),
     );
     const targets = pages.length ? pages : [clone];
 
